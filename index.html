@@ -1,40 +1,32 @@
-<html>
+<!doctype html>
+<html lang="en">
   <head>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.css"
-    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ff6600" />
+    <meta name="description" content="Browse technology stories and discussions from Hacker News." />
+    <title>Hacker News</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div id="app-container">
-      <div id="app-header">
-        <header class="header">
-          <div class="flex">
-            <span class="header-title">
-              <img
-                class="header-logo"
-                src="https://icon.now.sh/ycombinator/fff"
-              />
-              HackerNews
-            </span>
-            <a href="#/" class="header-link">Top</a>
-            <a href="#/new" class="header-link">New</a>
-            <a href="#/ask" class="header-link">Ask</a>
-            <a href="#/show" class="header-link">Show</a>
-            <a href="#/favorites" class="header-link">Favorites</a>
-          </div>
-        </header>
-      </div>
-      <div id="route-container">
-        <div id="router-outlet"></div>
-      </div>
+      <header class="header">
+        <a class="header-title" href="#/" aria-label="Hacker News home">
+          <img class="header-logo" src="https://icon.now.sh/ycombinator/fff" alt="" />
+          <span>Hacker News</span>
+        </a>
+        <nav class="header-nav" aria-label="Main navigation">
+          <a href="#/" class="header-link" data-route="/">Top</a>
+          <a href="#/new" class="header-link" data-route="/new">New</a>
+          <a href="#/ask" class="header-link" data-route="/ask">Ask</a>
+          <a href="#/show" class="header-link" data-route="/show">Show</a>
+          <a href="#/favorites" class="header-link" data-route="/favorites">Favorites</a>
+        </nav>
+      </header>
+      <main id="route-container">
+        <div id="router-outlet" aria-live="polite" aria-busy="false"></div>
+      </main>
     </div>
-
-    <script type="module" src="app.js"></script>
-    <script src="//unpkg.com/navigo@6"></script>
-    <!-- https://npmjs.com/package/navigo -->
+    <script type="module" src="/app.js"></script>
   </body>
 </html>
-
-<!-- news.ycombinator.com -->

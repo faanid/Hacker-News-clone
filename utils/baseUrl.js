@@ -1,1 +1,2 @@
-export default 'https://node-hnapi.herokuapp.com';
+const baseUrl = "https://node-hnapi.herokuapp.com";
+export default baseUrl;

@@ -1,36 +1,27 @@
-import view from "../utils/view.js";
-import checkFavorite from "../../../../Downloads/000/cV8wvgfq/utils/checkFavorite.js";
-import store from "../store.js";
 import Story from "../components/Story.js";
+import store from "../store.js";
+import { setLoading, showMessage, view } from "../utils/view.js";
 
 export default function Favorites() {
-  const { favorites } = store.getState();
-  const hasFavorites = favorites.length > 0;
+  setLoading(false);
+  const favorites = store.getState().favorites;
 
-  view.innerHTML = `<div>
-    ${
-      hasFavorites
-        ? favorites
-            .map((story) =>
-              Story({
-                ...story,
-                isFavorite: checkFavorite(favorites, story),
-              })
-            )
-            .join("")
-        : "Add some favorites!"
-    }
-  </div>`;
+  if (!favorites.length) {
+    showMessage("Add some favorites to see them here.");
+    return;
+  }
 
-  document.querySelectorAll(".favorite").forEach((favoriteButton) => {
-    favoriteButton.addEventListener("click", function () {
-      const story = JSON.parse(this.dataset.story);
-      const isFavorited = checkFavorite(favorites, story);
-      store.dispatch({
-        type: isFavorited ? "REMOVE_FAVORITE" : "ADD_FAVORITE",
-        payload: { favorite: story },
-      });
-      Favorites();
-    });
+  const fragment = document.createDocumentFragment();
+  favorites.forEach((story, index) => {
+    fragment.append(Story(
+      { ...story, index: index + 1 },
+      { isFavorite: true, onFavorite: removeFavorite },
+    ));
   });
+  view.replaceChildren(fragment);
+}
+
+function removeFavorite(story) {
+  store.dispatch({ type: "REMOVE_FAVORITE", payload: { id: story.id } });
+  Favorites();
 }
