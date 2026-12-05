@@ -56,6 +56,7 @@ export function createStore(reducer, initialState) {
 const store = createStore(favoritesReducer, { favorites: readFavorites() });
 
 store.subscribe(() => {
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store.getState().favorites));
   } catch (error) {
