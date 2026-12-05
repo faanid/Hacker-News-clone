@@ -1,13 +1,16 @@
 {
-  "name": "project",
-  "dependencies": {},
-  "devDependencies": {
-    "vite": "latest"
-  },
+  "name": "hacker-news-clone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "start": "vite",
     "dev": "vite",
+    "start": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "vite": "4.0.4"
   }
 }

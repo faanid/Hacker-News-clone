@@ -1,38 +1,66 @@
-function createStore(reducer) {
-   let currentState = reducer(undefined, {});
-   
-   return {
-     getState: () => currentState,
-     dispatch: action => {
-        currentState = reducer(currentState, action);    
-     } 
-   }
+const STORAGE_KEY = "hacker-news-clone:favorites";
+
+function readFavorites() {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const parsed = stored ? JSON.parse(stored) : [];
+    return Array.isArray(parsed) ? parsed.filter((item) => item && item.id != null) : [];
+  } catch {
+    return [];
+  }
 }
 
-const initialState = {
-  favorites: []  
+export function favoritesReducer(state = { favorites: [] }, action = {}) {
+  switch (action.type) {
+    case "ADD_FAVORITE": {
+      const favorite = action.payload?.favorite;
+      if (!favorite || favorite.id == null) return state;
+      if (state.favorites.some((item) => String(item.id) === String(favorite.id))) return state;
+      return { ...state, favorites: [...state.favorites, favorite] };
+    }
+    case "REMOVE_FAVORITE": {
+      const id = action.payload?.id ?? action.payload?.favorite?.id;
+      if (id == null) return state;
+      return {
+        ...state,
+        favorites: state.favorites.filter((item) => String(item.id) !== String(id)),
+      };
+    }
+    case "HYDRATE_FAVORITES":
+      return { ...state, favorites: Array.isArray(action.payload) ? action.payload : [] };
+    default:
+      return state;
+  }
 }
 
-function favoritesReducer(state = initialState, action) {
-   switch (action.type) {
-      case "ADD_FAVORITE": {
-        const addedFavorite = action.payload.favorite;
-        const favorites = [...state.favorites, addedFavorite];
-        return { favorites };
-      }
-      case "REMOVE_FAVORITE": {
-        const removedFavorite = action.payload.favorite;
-        const favorites = state.favorites.filter(favorite => favorite.id !== removedFavorite.id);
-        return { favorites };
-      }
-      default:
-        return state;
-   } 
+export function createStore(reducer, initialState) {
+  let state = initialState ?? reducer(undefined, { type: "@@INIT" });
+  const listeners = new Set();
+
+  return {
+    getState: () => state,
+    dispatch(action) {
+      const nextState = reducer(state, action);
+      if (nextState === state) return action;
+      state = nextState;
+      listeners.forEach((listener) => listener());
+      return action;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
 }
 
-// const action = { type: "ADD_FAVORITE", payload: { favorite: { title: "story1", id: 1 } } };
+const store = createStore(favoritesReducer, { favorites: readFavorites() });
 
-const store = createStore(favoritesReducer);
-// store.dispatch(action);
-// console.log(store.getState());
+store.subscribe(() => {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store.getState().favorites));
+  } catch (error) {
+    console.warn("Favorites could not be saved in this browser:", error);
+  }
+});
+
 export default store;
