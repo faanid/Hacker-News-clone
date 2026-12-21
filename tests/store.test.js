@@ -25,3 +25,37 @@ test("subscribers are notified only when state changes", () => {
   store.dispatch({ type: "ADD_FAVORITE", payload: { favorite: { id: 1 } } });
   assert.equal(notifications, 1);
 });
+
+test("hydrating favorites replaces the current list", () => {
+  const store = createStore(favoritesReducer);
+  store.dispatch({ type: "ADD_FAVORITE", payload: { favorite: { id: 1 } } });
+  store.dispatch({
+    type: "HYDRATE_FAVORITES",
+    payload: [{ id: 2 }, { id: 3 }],
+  });
+
+  assert.deepEqual(store.getState().favorites, [{ id: 2 }, { id: 3 }]);
+});
+
+test("invalid favorite actions leave the state unchanged", () => {
+  const store = createStore(favoritesReducer);
+  const initialState = store.getState();
+
+  store.dispatch({ type: "ADD_FAVORITE", payload: { favorite: {} } });
+  store.dispatch({ type: "REMOVE_FAVORITE", payload: {} });
+  store.dispatch({ type: "UNKNOWN_ACTION" });
+
+  assert.equal(store.getState(), initialState);
+});
+
+test("unsubscribe stops future store notifications", () => {
+  const store = createStore(favoritesReducer);
+  let notifications = 0;
+  const unsubscribe = store.subscribe(() => notifications++);
+
+  store.dispatch({ type: "ADD_FAVORITE", payload: { favorite: { id: 1 } } });
+  unsubscribe();
+  store.dispatch({ type: "ADD_FAVORITE", payload: { favorite: { id: 2 } } });
+
+  assert.equal(notifications, 1);
+});
